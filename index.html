@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>最強ペット選手権</title>
+<style>
+body{font-family:sans-serif;background:#f4f4f4;text-align:center;padding:20px}
+.screen{display:none}
+.active{display:block}
+.card{background:white;max-width:420px;margin:15px auto;padding:15px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+img{max-width:100%;border-radius:12px}
+button{font-size:20px;padding:12px 24px;margin:10px;border:none;border-radius:10px}
+.stat{font-size:18px}
+.winner{font-size:28px;font-weight:bold}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+<h1>🏆 最強ペット選手権 🏆</h1>
+<button onclick="showScreen('p1')">開始</button>
+</div>
+
+<div id="p1" class="screen">
+<h2>先攻の写真を登録</h2>
+<input type="file" accept="image/*" capture="environment" onchange="loadPet(event,1)">
+<div id="p1info"></div>
+<button id="nextBtn" style="display:none" onclick="showScreen('p2')">後攻へ</button>
+</div>
+
+<div id="p2" class="screen">
+<h2>後攻の写真を登録</h2>
+<input type="file" accept="image/*" capture="environment" onchange="loadPet(event,2)">
+<div id="p2info"></div>
+<button id="battleBtn" style="display:none" onclick="battle()">バトル！</button>
+</div>
+
+<div id="result" class="screen">
+<h2>結果発表</h2>
+<div id="resultArea"></div>
+<button onclick="location.reload()">もう一回対戦</button>
+</div>
+
+<script>
+let pet1=null;
+let pet2=null;
+
+const namesA=["伝説の","超絶","謎の","巨大","究極","銀河の","最強の"];
+const namesB=["きゅうり","ぬいぐるみ","消しゴム","恐竜","クマ","ペンギン","王様"];
+const namesC=["王","将軍","神","太郎","マスター","DX","Z"];
+const skills1=["超","爆裂","究極","伝説","銀河"];
+const skills2=["パンチ","ビーム","アタック","キャノン","スラッシュ"];
+
+function showScreen(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function rand(n){ return Math.floor(Math.random()*n); }
+function stat(){ return rand(101); }
+
+function rarity(total){
+ if(total>=260) return "神獣級";
+ if(total>=220) return "伝説級";
+ if(total>=180) return "スーパーレア";
+ if(total>=120) return "レア";
+ return "ノーマル";
+}
+
+function generatePet(img){
+ const cute=stat();
+ const cool=stat();
+ const funny=stat();
+ const total=cute+cool+funny*2;
+
+ return {
+   image:img,
+   cute,cool,funny,total,
+   name:namesA[rand(namesA.length)] + namesB[rand(namesB.length)] + namesC[rand(namesC.length)],
+   skill:skills1[rand(skills1.length)] + namesB[rand(namesB.length)] + skills2[rand(skills2.length)],
+   rarity:rarity(total)
+ };
+}
+
+function render(p){
+ return `
+ <div class="card">
+   <img src="${p.image}">
+   <h3>${p.name}</h3>
+   <p>レア度：<b>${p.rarity}</b></p>
+   <p>必殺技：${p.skill}</p>
+   <p class="stat">可愛さ ${p.cute}</p>
+   <p class="stat">かっこよさ ${p.cool}</p>
+   <p class="stat">面白さ ${p.funny}</p>
+   <p><b>戦闘力 ${p.total}</b></p>
+ </div>`;
+}
+
+function loadPet(e,num){
+ const file=e.target.files[0];
+ if(!file) return;
+
+ const reader=new FileReader();
+ reader.onload=function(ev){
+   const pet=generatePet(ev.target.result);
+
+   if(num===1){
+      pet1=pet;
+      document.getElementById("p1info").innerHTML=render(pet);
+      document.getElementById("nextBtn").style.display="inline-block";
+   }else{
+      pet2=pet;
+      document.getElementById("p2info").innerHTML=render(pet);
+      document.getElementById("battleBtn").style.display="inline-block";
+   }
+ };
+ reader.readAsDataURL(file);
+}
+
+function battle(){
+ let html="";
+
+ if(pet1.total > pet2.total){
+   html=`<div class="winner">🎉先攻の勝利！🎉</div>${render(pet1)}`;
+ }else if(pet2.total > pet1.total){
+   html=`<div class="winner">🎉後攻の勝利！🎉</div>${render(pet2)}`;
+ }else{
+   html=`<div class="winner">🤝引き分け！🤝</div>
+   <p>両者 ${pet1.total} 点</p>`;
+ }
+
+ document.getElementById("resultArea").innerHTML=html;
+ showScreen("result");
+}
+</script>
+
+</body>
+</html>
